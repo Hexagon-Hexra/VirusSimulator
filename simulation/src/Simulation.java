@@ -1,4 +1,5 @@
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Random;
 import java.util.Scanner;
 
@@ -46,6 +47,7 @@ class Map_Data {
     double start_vacinated;
 
     Ember[][] Human_map;
+    HashMap<Ember, int[]> emberHashMap = new HashMap<>();
 
     Random rnd = new Random();
 
@@ -70,7 +72,7 @@ class Map_Data {
             if (Human_map[x][y] == null) {
                 boolean infected = start_infected % turn == 0;
                 boolean vacinated = start_vacinated % turn == 0;
-                Human_map[x][y] = new Ember(infected,vacinated, true);
+                Human_map[x][y] = new Ember(infected,vacinated, false);
                 turn++;
                 temp--;
             }
@@ -87,5 +89,15 @@ class Map_Data {
     //TODO: Implement (duh doy)
     public void nextTurn() {
 
+    }
+
+    private void GenerateHashmap() {
+        for (int i = 0; i < Human_map.length; i++) {
+            for (int j = 0; j < Human_map[i].length; j++) {
+                if (Human_map[i][j] != null) {
+                    emberHashMap.put(Human_map[i][j], new int[]{i,j});
+                }
+            }
+        }
     }
 }
