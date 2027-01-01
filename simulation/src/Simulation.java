@@ -1,3 +1,5 @@
+package simulation;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -134,4 +136,72 @@ class Map_Data {
     private boolean roll(double percent) {
         return rnd.nextDouble() * 100 < percent;
     }
+}
+
+public class Simulation {
+    public int id;
+    public String name;
+    public int turn;
+    Map_Data map;
+
+    //New simulation with a random map
+    public Simulation(String name, int width, int height, long population,
+                      double startInfected, double startVacinated, double infectionRate) {
+        this.name = name;
+        map = new Map_Data(width, height, population, startInfected, startVacinated, infectionRate);
+        map.generateMap();
+    }
+
+    //Simulation loaded back from the database
+    public Simulation(int id, String name, int turn, double infectionRate, String grid) {
+        this.id = id;
+        this.name = name;
+        this.turn = turn;
+        String[] rows = grid.split("\n");
+        map = new Map_Data(rows[0].length(), rows.length, 0, 0, 0, infectionRate);
+        map.Human_map = new Ember[rows.length][rows[0].length()];
+        for (int r = 0; r < rows.length; r++) {
+            for (int c = 0; c < rows[r].length(); c++) {
+                char ch = rows[r].charAt(c);
+                if (ch != '.') map.Human_map[r][c] = new Ember(ch == 'I', ch == 'V', false);
+            }
+        }
+    }
+
+    public void nextTurn() {
+        map.nextTurn();
+        turn++;
+    }
+
+    //One line per row: H healthy, I infected, V vaccinated, . empty
+    public String getGrid() {
+        StringBuilder sb = new StringBuilder();
+        for (int r = 0; r < map.height; r++) {
+            if (r > 0) sb.append('\n');
+            for (Ember e : map.Human_map[r]) {
+                if (e == null) sb.append('.');
+                else if (e.infected) sb.append('I');
+                else if (e.vacinated) sb.append('V');
+                else sb.append('H');
+            }
+        }
+        return sb.toString();
+    }
+
+    public int count(char symbol) {
+        int n = 0;
+        for (Ember[] row : map.Human_map) {
+            for (Ember e : row) {
+                if (e == null) continue;
+                if (symbol == 'I' && e.infected) n++;
+                if (symbol == 'V' && e.vacinated && !e.infected) n++;
+                if (symbol == 'H' && !e.vacinated && !e.infected) n++;
+            }
+        }
+        return n;
+    }
+
+    public int getWidth() { return map.width; }
+    public int getHeight() { return map.height; }
+    public double getInfectionRate() { return map.infection_rate; }
 }

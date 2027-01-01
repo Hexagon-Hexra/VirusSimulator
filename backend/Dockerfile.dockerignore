@@ -1,0 +1,4 @@
+**
+!backend/pom.xml
+!backend/src/**
+!simulation/src/**

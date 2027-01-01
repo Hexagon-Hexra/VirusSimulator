@@ -1,3 +1,5 @@
+package simulation;
+
 public class Ember {
     boolean infected;
     boolean vacinated;
